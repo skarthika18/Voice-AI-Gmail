@@ -1,0 +1,467 @@
+# requirements.txt
+google-auth==2.23.4
+google-auth-oauthlib==1.1.0
+google-api-python-client==2.108.0
+openai==1.3.7
+speechrecognition==3.10.0
+pyttsx3==2.90
+pyaudio==0.2.11
+streamlit==1.28.1
+pandas==2.1.3
+python-dotenv==1.0.0
+
+# .env (template)
+# Copy this to .env and fill in your actual values
+OPENAI_API_KEY=your_openai_api_key_here
+GOOGLE_APPLICATION_CREDENTIALS=path/to/your/credentials.json
+
+# config.py
+import os
+from typing import Dict, Any
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+class Config:
+    """Configuration class for the Voice Gmail Assistant"""
+    
+    # API Keys
+    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+    
+    # Gmail API Configuration
+    GMAIL_SCOPES = [
+        'https://www.googleapis.com/auth/gmail.readonly',
+        'https://www.googleapis.com/auth/gmail.modify',
+        'https://www.googleapis.com/auth/gmail.send'
+    ]
+    
+    # Voice Recognition Settings
+    VOICE_RECOGNITION_TIMEOUT = 10  # seconds
+    VOICE_PHRASE_TIME_LIMIT = 5    # seconds
+    
+    # TTS Settings
+    TTS_RATE = 150  # words per minute
+    TTS_VOLUME = 0.8
+    
+    # Email Analysis Settings
+    MAX_THREADS_TO_ANALYZE = 50
+    MAX_THREAD_CONTENT_LENGTH = 1000
+    IMPORTANCE_THRESHOLD = 1.0
+    
+    # Wake Words
+    WAKE_WORDS = [
+        'email', 'gmail', 'inbox', 'summarize', 
+        'summary', 'assistant', 'hey assistant'
+    ]
+    
+    # Command Keywords
+    COMMAND_MAPPING = {
+        'summarize': ['summarize', 'summary', 'emails', 'inbox', 'overview'],
+        'important': ['important', 'urgent', 'priority', 'critical'],
+        'actions': ['action', 'todo', 'tasks', 'action items'],
+        'help': ['help', 'commands', 'what can you do'],
+        'quit': ['quit', 'exit', 'stop', 'goodbye', 'bye']
+    }
+    
+    @classmethod
+    def validate(cls):
+        """Validate configuration"""
+        if not cls.OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY is required")
+        
+        return True
+
+# setup_instructions.md
+
+# Voice Gmail Assistant Setup Instructions
+
+## Prerequisites
+1. Python 3.8 or higher
+2. VS Code
+3. Gmail account  
+4. OpenAI API key
+5. Google Cloud Project with Gmail API enabled
+
+## Step 1: Project Setup
+
+### Create project directory:
+```bash
+mkdir voice-gmail-assistant
+cd voice-gmail-assistant
+```
+
+### Create virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+### Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+## Step 2: Google Cloud Setup
+
+### Enable Gmail API:
+1. Go to Google Cloud Console (https://console.cloud.google.com/)
+2. Create a new project or select existing
+3. Enable Gmail API
+4. Create OAuth2 credentials (Desktop Application)
+5. Download credentials.json
+
+### Place credentials:
+```bash
+# Put credentials.json in your project root
+cp /path/to/downloaded/credentials.json ./credentials.json
+```
+
+## Step 3: OpenAI Setup
+
+### Get API key:
+1. Go to OpenAI Platform (https://platform.openai.com/)
+2. Create API key
+3. Add to .env file
+
+### Create .env file:
+```bash
+OPENAI_API_KEY=your_openai_api_key_here
+```
+
+## Step 4: System Dependencies
+
+### For Windows:
+```bash
+# Install pyaudio dependencies
+pip install pipwin
+pipwin install pyaudio
+```
+
+### For macOS:
+```bash
+# Install portaudio
+brew install portaudio
+pip install pyaudio
+```
+
+### For Linux (Ubuntu/Debian):
+```bash
+# Install system dependencies
+sudo apt-get install python3-pyaudio portaudio19-dev
+sudo apt-get install espeak espeak-data libespeak1 libespeak-dev
+sudo apt-get install festival festvox-kallpc16k
+```
+
+## Step 5: VS Code Setup
+
+### Install VS Code extensions:
+- Python
+- Python Docstring Generator
+- GitLens
+- Error Lens
+
+### Configure VS Code settings.json:
+```json
+{
+    "python.defaultInterpreterPath": "./venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false,
+    "python.linting.flake8Enabled": true,
+    "python.formatting.provider": "black"
+}
+```
+
+## Step 6: First Run
+
+### Test your setup:
+```bash
+python main.py
+```
+
+### Expected voice commands:
+- "Summarize email thread from John"
+- "Summarize emails from Christine"  
+- "Summarize emails in last 24 hours"
+- "Show me important emails"
+- "What are my action items"
+- "Help with email commands"
+
+## Troubleshooting
+
+### Common Issues:
+
+1. **Microphone not working:**
+   ```bash
+   # Test microphone
+   python -c "import speech_recognition as sr; print('Microphone test:', sr.Microphone.list_microphone_names())"
+   ```
+
+2. **Gmail authentication fails:**
+   - Make sure credentials.json is in project root
+   - Check Gmail API is enabled in Google Cloud Console
+   - Delete token.json and re-authenticate
+
+3. **OpenAI API errors:**
+   - Verify OPENAI_API_KEY in .env file
+   - Check API quota and billing
+
+4. **Speech recognition issues:**
+   - Speak clearly and avoid background noise
+   - Try adjusting microphone sensitivity
+   - Use longer phrases for better recognition
+
+5. **TTS not working:**
+   ```bash
+   # Test TTS
+   python -c "import pyttsx3; engine = pyttsx3.init(); engine.say('Test'); engine.runAndWait()"
+   ```
+
+## File Structure:
+```
+voice-gmail-assistant/
+├── main.py                 # Main application
+├── config.py              # Configuration settings
+├── credentials.json       # Google OAuth credentials
+├── token.json            # Auto-generated Gmail token
+├── requirements.txt      # Python dependencies
+├── .env                 # Environment variables
+├── voice_assistant.log  # Application logs
+└── venv/               # Virtual environment
+```
+
+## Usage Examples:
+
+### Specific Person Queries:
+- "Summarize email thread from Akshay"
+- "Summarize emails from Christine"
+- "What did John say in his emails"
+
+### Time-based Queries:
+- "Summarize emails in last 24 hours"
+- "Show me emails from past 3 days"
+- "Summarize emails from this week"
+
+### Priority Queries:
+- "Show me important emails"
+- "What are my urgent messages"
+- "Tell me about priority emails"
+
+### General Queries:
+- "Summarize all my emails"
+- "What are my action items"
+- "Email summary for this week"
+
+## Performance Tips:
+
+1. **Speak clearly** - Articulate commands clearly for better recognition
+2. **Use names consistently** - Use the same name format as in emails
+3. **Wait for processing** - AI analysis takes 10-30 seconds
+4. **Background noise** - Use in quiet environment for best results
+5. **Internet connection** - Requires stable internet for Gmail API and OpenAI
+
+## Security Notes:
+
+- Keep credentials.json secure
+- Don't commit .env file to version control
+- Token.json contains access tokens - keep private
+- OpenAI API calls include email content - review OpenAI privacy policy
+
+"""
+
+# test_voice_commands.py
+"""
+Test script for voice commands and functionality
+"""
+
+import os
+import sys
+from main import VoiceCommandParser, VoiceGmailAssistant
+
+def test_command_parsing():
+    """Test command parsing functionality"""
+    parser = VoiceCommandParser()
+    
+    test_commands = [
+        "summarize email thread from akshay",
+        "summarize emails from christine",
+        "summarize emails in last 24 hours",
+        "show me important emails",
+        "what did john say",
+        "emails from sarah in the past week",
+        "summarize all my emails",
+        "help with email commands"
+    ]
+    
+    print("🧪 Testing Command Parsing")
+    print("=" * 40)
+    
+    for command in test_commands:
+        result = parser.parse_command(command)
+        print(f"Command: '{command}'")
+        print(f"Intent: {result['intent']}")
+        print(f"Person: {result['person']}")
+        print(f"Timeframe: {result['timeframe']}")
+        print(f"Confidence: {result['confidence']:.2f}")
+        print("-" * 40)
+
+def test_gmail_connection():
+    """Test Gmail API connection"""
+    try:
+        from main import GmailManager
+        
+        print("🔧 Testing Gmail Connection")
+        print("=" * 40)
+        
+        gmail_manager = GmailManager()
+        if gmail_manager.authenticate():
+            print("✅ Gmail authentication successful")
+            
+            # Test basic query
+            messages = gmail_manager.get_messages_by_timeframe('last_24_hours', max_results=5)
+            print(f"📧 Found {len(messages)} messages from last 24 hours")
+            
+        else:
+            print("❌ Gmail authentication failed")
+            
+    except Exception as e:
+        print(f"❌ Gmail connection error: {e}")
+
+def test_voice_interface():
+    """Test voice recognition and TTS"""
+    try:
+        from main import EnhancedVoiceInterface
+        
+        print("🎤 Testing Voice Interface")
+        print("=" * 40)
+        
+        voice = EnhancedVoiceInterface()
+        
+        # Test TTS
+        print("Testing text-to-speech...")
+        voice.speak("Voice interface test successful. Text to speech is working.")
+        
+        # Test microphone
+        print("Testing microphone (you have 5 seconds to say something)...")
+        command = voice.listen_for_command(timeout=5, phrase_time_limit=3)
+        
+        if command:
+            print(f"✅ Voice recognition successful: '{command}'")
+            voice.speak(f"I heard you say: {command}")
+        else:
+            print("❌ No voice input detected")
+            
+    except Exception as e:
+        print(f"❌ Voice interface error: {e}")
+
+def main():
+    """Run all tests"""
+    print("🚀 Voice Gmail Assistant - Test Suite")
+    print("=" * 50)
+    
+    # Test command parsing
+    test_command_parsing()
+    
+    # Test Gmail connection (requires credentials)
+    if os.path.exists('credentials.json'):
+        test_gmail_connection()
+    else:
+        print("⚠️  Skipping Gmail test - credentials.json not found")
+    
+    # Test voice interface
+    test_voice_interface()
+    
+    print("✅ Test suite completed")
+
+if __name__ == "__main__":
+    main()
+
+# launcher.py
+"""
+Simple launcher script with environment checking
+"""
+
+import os
+import sys
+import subprocess
+
+def check_requirements():
+    """Check if all requirements are met"""
+    print("🔍 Checking requirements...")
+    
+    # Check Python version
+    if sys.version_info < (3, 8):
+        print("❌ Python 3.8 or higher required")
+        return False
+    
+    # Check for credentials file
+    if not os.path.exists('credentials.json'):
+        print("❌ credentials.json not found")
+        print("Please download OAuth2 credentials from Google Cloud Console")
+        return False
+    
+    # Check for .env file
+    if not os.path.exists('.env'):
+        print("❌ .env file not found")
+        print("Please create .env file with OPENAI_API_KEY")
+        return False
+    
+    # Check OpenAI API key
+    from dotenv import load_dotenv
+    load_dotenv()
+    
+    if not os.getenv('OPENAI_API_KEY'):
+        print("❌ OPENAI_API_KEY not set in .env file")
+        return False
+    
+    print("✅ All requirements met")
+    return True
+
+def install_dependencies():
+    """Install required Python packages"""
+    print("📦 Installing dependencies...")
+    try:
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'])
+        print("✅ Dependencies installed successfully")
+        return True
+    except subprocess.CalledProcessError:
+        print("❌ Failed to install dependencies")
+        return False
+
+def main():
+    """Main launcher function"""
+    print("🚀 Voice Gmail Assistant Launcher")
+    print("=" * 40)
+    
+    # Check if requirements file exists
+    if not os.path.exists('requirements.txt'):
+        print("❌ requirements.txt not found")
+        return
+    
+    # Install dependencies if needed
+    try:
+        import speech_recognition
+        import pyttsx3
+        from google.auth.transport.requests import Request
+        from openai import OpenAI
+    except ImportError:
+        print("📦 Installing missing dependencies...")
+        if not install_dependencies():
+            return
+    
+    # Check requirements
+    if not check_requirements():
+        print("\n🛠️  Please fix the above issues and try again")
+        return
+    
+    # Launch the assistant
+    print("\n🎤 Launching Voice Gmail Assistant...")
+    try:
+        from main import main as run_assistant
+        run_assistant()
+    except Exception as e:
+        print(f"❌ Failed to launch assistant: {e}")
+
+if __name__ == "__main__":
+    main()
